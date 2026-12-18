@@ -1,101 +1,53 @@
 
 document.addEventListener("DOMContentLoaded", function () {
-
-  document.getElementById("input-usuario").focus();
-
-  document.getElementById("input-password").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") login();
-  });
-
-  document.getElementById("input-usuario").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      document.getElementById("input-password").focus();
-    }
-  });
-
+  inicializarAplicacion();
 });
 
+
 // =============================================================================
-// Autenticación conectada con Java y MySQL
+// Comprobar la sesión iniciada en Java
 // =============================================================================
 
-async function login() {
+async function inicializarAplicacion() {
 
-  const usuario = document.getElementById("input-usuario").value.trim();
-  const password = document.getElementById("input-password").value;
-  const errorEl = document.getElementById("login-error");
-
-  if (!usuario || !password) {
-    mostrarErrorLogin("⚠ Completa ambos campos.");
-    return;
-  }
-
-  const boton = document.querySelector("#login-form button");
+  const pantallaPrincipal = document.getElementById("pantalla-principal");
 
   try {
 
-    if (boton) boton.disabled = true;
-
-    errorEl.textContent = "Verificando credenciales...";
-
-    const respuesta = await fetch("http://localhost:8080/api/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        usuario: usuario,
-        contrasena: password
-      })
+    const respuesta = await fetch("/api/sesion", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
     });
+
+    if (!respuesta.ok) {
+      throw new Error("No se pudo verificar la sesión.");
+    }
 
     const datos = await respuesta.json();
 
     if (datos.autenticado) {
 
-      errorEl.textContent = "Cargando información del sistema...";
+      pantallaPrincipal.classList.remove("hidden");
 
       await UI.mostrarPanel();
 
     } else {
 
-      mostrarErrorLogin("❌ " + datos.mensaje);
-
-      document.getElementById("input-password").value = "";
-      document.getElementById("input-password").focus();
+      window.location.replace("/login");
 
     }
 
   } catch (error) {
 
-    mostrarErrorLogin("⚠ No se pudo conectar o cargar la información del sistema.");
+    console.error("Error verificando sesión:", error);
 
-    console.error("Error:", error);
-
-  } finally {
-
-    if (boton) boton.disabled = false;
+    window.location.replace("/login");
 
   }
-}
-
-// =============================================================================
-// Mostrar errores del inicio de sesión
-// =============================================================================
-
-function mostrarErrorLogin(mensaje) {
-
-  const errorEl = document.getElementById("login-error");
-
-  errorEl.textContent = mensaje;
-
-  const form = document.getElementById("login-form");
-
-  form.classList.remove("shake");
-  void form.offsetWidth;
-  form.classList.add("shake");
 
 }
+
 
 // =============================================================================
 // Acciones del menú principal
@@ -109,8 +61,9 @@ function cerrarSesion() {
   UI.cerrarSesion();
 }
 
+
 // =============================================================================
-// Cerrar modal al pulsar fuera de la ventana
+// Cerrar modal al pulsar fuera
 // =============================================================================
 
 document.addEventListener("click", function (e) {

@@ -8,9 +8,10 @@ public class GenerarHash {
 
         String contrasena = "billar123";
 
-        String hash = BCrypt.hashpw(contrasena, BCrypt.gensalt());
+        String hashGuardado = "$2a$10$xViP4u.VlQmou/aD06xsf.VoGd/gu8Fn8dR6C6aMnt3IsoqX3M32u";
 
-        System.out.println("Contraseña cifrada:");
-        System.out.println(hash);
+        boolean coincide = BCrypt.checkpw(contrasena, hashGuardado);
+
+        System.out.println("¿La contraseña coincide? " + coincide);
     }
 }

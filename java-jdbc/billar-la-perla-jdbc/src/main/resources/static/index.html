@@ -1,54 +1,26 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Billar La Perla — Sistema de Gestión</title>
+
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-  <div id="pantalla-login">
-    <div class="login-wrap">
-
-      <div class="login-logo">
-        <span class="login-icon">🎱</span>
-        <div class="login-nombre">BILLAR LA PERLA</div>
-      </div>
-
-      <div id="login-form">
-        <h2>¡Hola de nuevo!</h2>
-
-        <div class="form-group">
-          <label>Usuario</label>
-          <input type="text" id="input-usuario" placeholder="Ingresa tu usuario" autocomplete="off">
-        </div>
-
-        <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="input-password" placeholder="Ingresa tu contraseña">
-        </div>
-
-        <button class="btn-login" onclick="login()">Ingresar al Sistema</button>
-
-        <div id="login-error"></div>
-      </div>
-
-    </div>
-  </div>
-
-
-  <!-- ================================================================
-       PANTALLA 2: PANEL PRINCIPAL
-       Solo visible después de autenticarse correctamente.
-       ================================================================ -->
+  <!-- Panel principal -->
   <div id="pantalla-principal" class="hidden">
 
-    <!-- Header con reloj y acciones globales -->
     <div class="header">
+
       <div class="header-izq">
         <div class="header-logo">🎱</div>
+
         <div>
           <div class="header-titulo">Billar la perla</div>
           <div class="header-sub">Panel de Gestión</div>
@@ -56,59 +28,60 @@
       </div>
 
       <div class="header-der">
+
         <div class="header-tiempo">
           <div id="reloj">--:--</div>
           <div id="fecha">Cargando...</div>
         </div>
-        <button class="btn-historial" onclick="verHistorial()">📂 Historial</button>
-        <button class="btn-logout"    onclick="cerrarSesion()">⏏ Salir</button>
+
+        <button class="btn-historial" onclick="verHistorial()">
+          📂 Historial
+        </button>
+
+        <button class="btn-logout" onclick="cerrarSesion()">
+          ⏏ Salir
+        </button>
+
       </div>
+
     </div>
 
-    <!-- Banner de estado del horario -->
     <div id="banner-horario" class="banner-ok"></div>
 
-    <!-- Resumen rápido de mesas -->
     <div class="resumen">
+
       <div class="resumen-item">
         <div class="resumen-num" id="resumen-ocupadas" style="color:var(--green)">0</div>
         <div class="resumen-txt">Mesas<br>ocupadas</div>
       </div>
+
       <div class="resumen-item">
         <div class="resumen-num" id="resumen-libres" style="color:var(--muted)">6</div>
         <div class="resumen-txt">Mesas<br>libres</div>
       </div>
+
     </div>
 
-    <!-- Grid de las 6 mesas (generado dinámicamente por ui.js) -->
     <div class="contenido">
-      <div class="seccion-titulo">Estado de mesas — actualización en tiempo real</div>
+
+      <div class="seccion-titulo">
+        Estado de mesas — actualización en tiempo real
+      </div>
+
       <div id="grid-mesas"></div>
+
     </div>
 
   </div>
 
-
-  <!-- ================================================================
-       MODAL GENÉRICO (reutilizado para todas las acciones)
-       El contenido interno se inyecta dinámicamente desde ui.js
-       ================================================================ -->
+  <!-- Ventanas del sistema -->
   <div id="modal-overlay" class="hidden">
     <div id="modal-caja" class="modal-caja"></div>
   </div>
 
-
-  <!-- Contenedor de toasts (notificaciones flotantes) -->
   <div id="toast-contenedor"></div>
 
-
-  <!-- ================================================================
-       Scripts — orden importante:
-       1. config.js  → constantes del negocio
-       2. store.js   → lógica de datos y localStorage
-       3. ui.js      → renderizado e interacción
-       4. app.js     → bootstrap y autenticación
-       ================================================================ -->
+  <!-- Archivos JavaScript -->
   <script src="config.js"></script>
   <script src="store.js"></script>
   <script src="ui.js"></script>

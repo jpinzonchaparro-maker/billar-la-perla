@@ -7,12 +7,11 @@ const UI = {
   // ── Mostrar panel principal ───────────────────────────────────────────────
   async mostrarPanel() {
     try {
-      // Primero cargar productos, después mesas y consumos
       await Store.cargarProductos();
       await Store.cargarMesas();
       await Store.cargarHistorial();
 
-      document.getElementById("pantalla-login").classList.add("hidden");
+      // Mostrar el panel principal
       document.getElementById("pantalla-principal").classList.remove("hidden");
 
       this.renderMesas();
@@ -25,7 +24,6 @@ const UI = {
         this.actualizarReloj();
       }, 1000);
 
-      // Actualizar las mesas desde MySQL cada 30 segundos
       this._intervaloMesas = setInterval(async () => {
         try {
           await Store.cargarMesas();
@@ -570,19 +568,35 @@ const UI = {
     }, 3000);
   },
 
-  // ── Cerrar sesión ────────────────────────────────────────────────────────
-  cerrarSesion() {
-    clearInterval(this._intervalo);
-    clearInterval(this._intervaloMesas);
+  // ── Cerrar sesión Java ───────────────────────────────────────────────────
+  async cerrarSesion() {
 
-    document.getElementById("pantalla-principal").classList.add("hidden");
-    document.getElementById("pantalla-login").classList.remove("hidden");
+    try {
 
-    document.getElementById("input-usuario").value = "";
-    document.getElementById("input-password").value = "";
-    document.getElementById("login-error").textContent = "";
+      const respuesta = await fetch("/api/sesion", {
+        method: "POST"
+      });
+
+      if (!respuesta.ok) {
+        throw new Error("No se pudo cerrar la sesión en el servidor.");
+      }
+
+      clearInterval(this._intervalo);
+      clearInterval(this._intervaloMesas);
+
+      window.location.href = "/login";
+
+    } catch (error) {
+
+      console.error("Error cerrando sesión:", error);
+
+      this.toast("❌ No se pudo cerrar la sesión.", "error");
+
+    }
+
   },
 };
+
 
 // ── Formato de pesos colombianos ────────────────────────────────────────────
 function formatPesos(valor) {
