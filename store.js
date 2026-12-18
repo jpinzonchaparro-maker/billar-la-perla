@@ -1,217 +1,318 @@
-// =============================================================================
-// store.js — Capa de datos y persistencia
-// =============================================================================
-// Maneja todo el estado del programa (mesas, sesiones, historial) y lo
-// guarda automáticamente en localStorage para que los datos no se pierdan
-// al recargar la página.
-// =============================================================================
 
 const Store = {
 
-  // ── Estado en memoria ─────────────────────────────────────────────────────
-
-  // mesas: array de 6 objetos, uno por mesa
   mesas: [],
-
-  // historial: array de todas las sesiones finalizadas
   historial: [],
+  productos: [],
 
-  // ── Inicializar el store ──────────────────────────────────────────────────
-  /**
-   * Carga los datos guardados en localStorage.
-   * Si no hay datos previos, crea las 6 mesas vacías.
-   */
-  init() {
-    const guardado = localStorage.getItem("billar_mesas");
-    const hist     = localStorage.getItem("billar_historial");
+  API: "http://localhost:8080/api",
 
-    if (guardado) {
-      this.mesas = JSON.parse(guardado);
-    } else {
-      // Primera vez: crear las 6 mesas libres
-      this.mesas = [];
-      for (var i = 1; i <= CONFIG.TOTAL_MESAS; i++) {
-        this.mesas.push(this.crearMesaVacia(i));
-      }
+  // Inicializar información desde MySQL
+  async init() {
+    await this.cargarProductos();
+    await this.cargarMesas();
+    await this.cargarHistorial();
+  },
+
+  // Consultar mesas
+  async cargarMesas() {
+    const respuesta = await fetch(`${this.API}/mesas`);
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible consultar las mesas.");
     }
 
-    this.historial = hist ? JSON.parse(hist) : [];
+    const datos = await respuesta.json();
+
+    this.mesas = datos.map(m => ({
+      numero: Number(m.numero),
+      estado: m.estado.toLowerCase(),
+      idSesion: m.idSesion,
+      cliente: m.cliente,
+      inicio: m.inicio,
+      tarifaHora: Number(m.tarifaHora ?? m.precioHora),
+      consumos: []
+    }));
+
+    await Promise.all(
+      this.mesas
+        .filter(m => m.estado === "ocupada")
+        .map(m => this.cargarConsumos(m.numero))
+    );
   },
 
-  // ── Crear estructura de una mesa vacía ───────────────────────────────────
-  /**
-   * Devuelve el objeto base de una mesa libre, sin sesión activa.
-   * @param {number} numero - Número de la mesa (1-6)
-   */
-  crearMesaVacia(numero) {
-    return {
-      numero   : numero,
-      estado   : "libre",      // "libre" | "ocupada"
-      cliente  : null,         // Nombre del cliente
-      inicio   : null,         // Timestamp de inicio (milisegundos)
-      consumos : [],           // Array de { nombre, precio, cantidad, subtotal }
-    };
+  // Consultar catálogo de productos
+  async cargarProductos() {
+    const respuesta = await fetch(`${this.API}/productos`);
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible consultar los productos.");
+    }
+
+    this.productos = await respuesta.json();
+
+    this.productos = this.productos.map(p => {
+      const configurado = CONFIG.PRODUCTOS.find(
+        c => c.nombre === p.nombre
+      );
+
+      return {
+        id: Number(p.id),
+        nombre: p.nombre,
+        precio: Number(p.precio),
+        emoji: configurado ? configurado.emoji : "🛒"
+      };
+    });
   },
 
-  // ── Guardar en localStorage ───────────────────────────────────────────────
-  /**
-   * Persiste el estado actual en localStorage.
-   * Se llama automáticamente después de cada modificación.
-   */
-  guardar() {
-    localStorage.setItem("billar_mesas",     JSON.stringify(this.mesas));
-    localStorage.setItem("billar_historial", JSON.stringify(this.historial));
+  // Consultar historial
+  async cargarHistorial() {
+    const respuesta = await fetch(`${this.API}/historial`);
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible consultar el historial.");
+    }
+
+    this.historial = await respuesta.json();
   },
 
-  // ── Asignar mesa a un cliente ─────────────────────────────────────────────
-  /**
-   * Marca una mesa como ocupada y registra la hora de inicio.
-   * @param {number} numero   - Número de mesa
-   * @param {string} cliente  - Nombre del cliente
-   * @returns {boolean} true si se asignó, false si ya estaba ocupada
-   */
-  asignarMesa(numero, cliente) {
-    const mesa = this.mesas[numero - 1];
-    if (mesa.estado === "ocupada") return false;
+  // Consultar consumos de una sesión
+  async cargarConsumos(numero) {
+    const mesa = this.mesas.find(
+      m => m.numero === Number(numero)
+    );
 
-    mesa.estado   = "ocupada";
-    mesa.cliente  = cliente.trim();
-    mesa.inicio   = Date.now();  // guardamos el timestamp exacto
-    mesa.consumos = [];
+    if (!mesa || !mesa.idSesion) return;
 
-    this.guardar();
+    const respuesta = await fetch(
+      `${this.API}/consumos/${mesa.idSesion}`
+    );
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible consultar los consumos.");
+    }
+
+    const datos = await respuesta.json();
+
+    if (!datos.exito) {
+      throw new Error("No fue posible cargar los consumos.");
+    }
+
+    mesa.consumos = datos.consumos.map(c => {
+      const producto = this.productos.find(
+        p => p.nombre === c.nombre
+      );
+
+      return {
+        idDetalle: c.idDetalle,
+        nombre: c.nombre,
+        emoji: producto ? producto.emoji : "🛒",
+        precio: Number(c.precio),
+        cantidad: Number(c.cantidad),
+        subtotal: Number(c.subtotal)
+      };
+    });
+  },
+
+  // Asignar mesa
+  async asignarMesa(numero, cliente) {
+    const respuesta = await fetch(
+      `${this.API}/sesiones/iniciar`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          numeroMesa: Number(numero),
+          nombreCliente: cliente.trim()
+        })
+      }
+    );
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible asignar la mesa.");
+    }
+
+    const datos = await respuesta.json();
+
+    if (!datos.exito) return false;
+
+    await this.cargarMesas();
+
     return true;
   },
 
-  // ── Agregar consumo a una mesa ────────────────────────────────────────────
-  /**
-   * Busca si el producto ya está en la lista y suma la cantidad,
-   * o lo agrega como nuevo item.
-   * @param {number} numero   - Número de mesa
-   * @param {object} producto - { nombre, precio, emoji }
-   * @param {number} cantidad - Unidades a agregar
-   */
-  agregarConsumo(numero, producto, cantidad) {
-    const mesa     = this.mesas[numero - 1];
-    const existente = mesa.consumos.find(c => c.nombre === producto.nombre);
+  // Agregar consumo
+  async agregarConsumo(numero, producto, cantidad) {
+    const mesa = this.mesas.find(
+      m => m.numero === Number(numero)
+    );
 
-    if (existente) {
-      // Ya existe: solo sumar cantidad y recalcular subtotal
-      existente.cantidad += cantidad;
-      existente.subtotal  = existente.precio * existente.cantidad;
-    } else {
-      // Nuevo producto en la mesa
-      mesa.consumos.push({
-        nombre   : producto.nombre,
-        emoji    : producto.emoji,
-        precio   : producto.precio,
-        cantidad : cantidad,
-        subtotal : producto.precio * cantidad,
-      });
+    if (!mesa || !mesa.idSesion) return false;
+
+    const respuesta = await fetch(
+      `${this.API}/consumos/${mesa.idSesion}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          [producto.id]: Number(cantidad)
+        })
+      }
+    );
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible agregar el consumo.");
     }
 
-    this.guardar();
+    const datos = await respuesta.json();
+
+    if (!datos.exito) return false;
+
+    await this.cargarConsumos(numero);
+
+    return true;
   },
 
-  // ── Eliminar un consumo de una mesa ──────────────────────────────────────
-  /**
-   * Elimina completamente un producto del listado de consumos de la mesa.
-   * @param {number} numero   - Número de mesa
-   * @param {string} nombre   - Nombre del producto a eliminar
-   */
-  eliminarConsumo(numero, nombre) {
-    const mesa    = this.mesas[numero - 1];
-    mesa.consumos = mesa.consumos.filter(c => c.nombre !== nombre);
-    this.guardar();
+  // Eliminar consumo individual
+  async eliminarConsumo(numero, idDetalle) {
+    const mesa = this.mesas.find(
+      m => m.numero === Number(numero)
+    );
+
+    if (!mesa || !mesa.idSesion) return false;
+
+    const respuesta = await fetch(
+      `${this.API}/consumos/${mesa.idSesion}/${idDetalle}`,
+      {
+        method: "DELETE"
+      }
+    );
+
+    if (!respuesta.ok) {
+      throw new Error("No fue posible eliminar el consumo.");
+    }
+
+    const datos = await respuesta.json();
+
+    if (!datos.exito) return false;
+
+    await this.cargarConsumos(numero);
+
+    return true;
   },
 
-  // ── Finalizar mesa y generar factura ─────────────────────────────────────
-  /**
-   * Calcula el cobro total, guarda la sesión en el historial,
-   * libera la mesa y devuelve el objeto de factura.
-   * @param {number} numero - Número de mesa
-   * @returns {object} factura con todos los detalles
-   */
-  finalizarMesa(numero) {
-    const mesa   = this.mesas[numero - 1];
-    const fin    = Date.now();
-    const minutos = Math.ceil((fin - mesa.inicio) / 60000); // redondeado arriba
-    const horas   = minutos / 60;
+  // Finalizar mesa y generar factura
+  async finalizarMesa(numero) {
+    const mesa = this.mesas.find(
+      m => m.numero === Number(numero)
+    );
 
-    // Costo por tiempo de juego
-    const costoTiempo = Math.ceil(horas * CONFIG.PRECIO_X_HORA);
+    if (!mesa || !mesa.idSesion) {
+      throw new Error("No se encontró una partida activa.");
+    }
 
-    // Costo de consumos
-    const costoConsumos = mesa.consumos.reduce((acc, c) => acc + c.subtotal, 0);
+    const respuesta = await fetch(
+      `${this.API}/facturas/finalizar/${mesa.idSesion}`,
+      {
+        method: "POST"
+      }
+    );
 
-    // Total
-    const total = costoTiempo + costoConsumos;
+    const factura = await respuesta.json();
 
-    // Construir objeto de factura
-    const factura = {
-      id           : "FAC-" + Date.now(),
-      fecha        : new Date().toLocaleString("es-CO"),
-      mesa         : numero,
-      cliente      : mesa.cliente,
-      inicio       : new Date(mesa.inicio).toLocaleTimeString("es-CO"),
-      fin          : new Date(fin).toLocaleTimeString("es-CO"),
-      minutos      : minutos,
-      costoTiempo  : costoTiempo,
-      consumos     : [...mesa.consumos],
-      costoConsumos: costoConsumos,
-      total        : total,
-    };
+    if (!respuesta.ok || !factura.exito) {
+      throw new Error(
+        factura.mensaje || "No fue posible finalizar la partida."
+      );
+    }
 
-    // Guardar en historial
-    this.historial.push(factura);
+    factura.fecha = new Date(factura.fecha).toLocaleString("es-CO");
+    factura.inicio = new Date(factura.inicio).toLocaleTimeString("es-CO");
+    factura.fin = new Date(factura.fin).toLocaleTimeString("es-CO");
 
-    // Liberar la mesa
-    this.mesas[numero - 1] = this.crearMesaVacia(numero);
+    factura.id = "FAC-" + factura.id;
+    factura.tarifaHora = Number(factura.tarifaHora);
+    factura.costoTiempo = Number(factura.costoTiempo);
+    factura.costoConsumos = Number(factura.costoConsumos);
+    factura.total = Number(factura.total);
 
-    this.guardar();
+    factura.consumos = factura.consumos.map(c => {
+      const producto = this.productos.find(
+        p => p.nombre === c.nombre
+      );
+
+      return {
+        ...c,
+        emoji: producto ? producto.emoji : "🛒",
+        precio: Number(c.precio),
+        subtotal: Number(c.subtotal)
+      };
+    });
+
+    await this.cargarMesas();
+    await this.cargarHistorial();
+
     return factura;
   },
 
-  // ── Calcular tiempo transcurrido de una mesa ──────────────────────────────
-  /**
-   * Devuelve un objeto con minutos, horas formateadas y costo acumulado.
-   * Se usa para mostrar el estado en tiempo real.
-   * @param {number} numero - Número de mesa
-   */
+  // Calcular tiempo transcurrido
   tiempoMesa(numero) {
-    const mesa    = this.mesas[numero - 1];
-    if (mesa.estado !== "ocupada") return null;
+    const mesa = this.mesas.find(
+      m => m.numero === Number(numero)
+    );
 
-    const totalSegundos = Math.floor((Date.now() - mesa.inicio) / 1000);
-    const horas   = Math.floor(totalSegundos / 3600);
+    if (!mesa || mesa.estado !== "ocupada") return null;
+
+    const inicio = new Date(mesa.inicio).getTime();
+
+    const totalSegundos = Math.max(
+      0,
+      Math.floor((Date.now() - inicio) / 1000)
+    );
+
+    const horas = Math.floor(totalSegundos / 3600);
     const minutos = Math.floor((totalSegundos % 3600) / 60);
     const segundos = totalSegundos % 60;
 
-    // Costo basado en segundos para mayor precisión
-    const costo = Math.ceil((totalSegundos / 3600) * CONFIG.PRECIO_X_HORA);
+    const minutosCobro = Math.floor(totalSegundos / 60);
+
+    const valorBruto =
+      (minutosCobro * mesa.tarifaHora) / 60;
+
+    const costo =
+      Math.round(valorBruto / 100) * 100;
 
     return {
-      totalSegundos : totalSegundos,
-      formato       : horas + "h " + String(minutos).padStart(2, "0") + "m " + String(segundos).padStart(2, "0") + "s",
-      costo         : costo,
+      totalSegundos,
+      formato:
+        horas + "h " +
+        String(minutos).padStart(2, "0") + "m " +
+        String(segundos).padStart(2, "0") + "s",
+      costo
     };
   },
 
-  // ── Verificar si estamos en horario de operación ──────────────────────────
-  /**
-   * Comprueba si la hora actual está dentro del horario permitido.
-   * @returns {boolean}
-   */
+  // Horario de operación
   enHorario() {
-    // Con HORA_APERTURA=0 y HORA_CIERRE=24 siempre está abierto
     const hora = new Date().getHours();
-    return hora >= CONFIG.HORA_APERTURA && hora <= CONFIG.HORA_CIERRE;
+
+    return hora >= CONFIG.HORA_APERTURA &&
+           hora < CONFIG.HORA_CIERRE;
   },
 
-  // ── Limpiar todos los datos (para pruebas) ────────────────────────────────
-  resetear() {
-    localStorage.removeItem("billar_mesas");
-    localStorage.removeItem("billar_historial");
-    this.init();
+  // Guardar ya no es necesario: MySQL conserva los datos
+  guardar() {
   },
+
+  // Reiniciar ya no debe borrar datos de la base de datos
+  resetear() {
+    console.warn(
+      "Los datos ahora se administran desde MySQL."
+    );
+  }
+
 };

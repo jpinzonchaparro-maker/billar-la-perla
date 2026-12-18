@@ -1,0 +1,883 @@
+/* ===========================================================================
+   style.css — Sistema de diseño del Billar
+   =========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #0d1117;
+  --surface:   #161b22;
+  --card:      #1c2230;
+  --border:    #2a3145;
+  --text:      #e6edf3;
+  --muted:     #7d8fa8;
+  --green:     #2ea043;
+  --green-bg:  rgba(46,160,67,0.12);
+  --red:       #f85149;
+  --red-bg:    rgba(248,81,73,0.10);
+  --amber:     #e3b341;
+  --amber-bg:  rgba(227,179,65,0.10);
+  --blue:      #58a6ff;
+  --blue-bg:   rgba(88,166,255,0.10);
+  --radius:    14px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+/* ===========================================================================
+   PANTALLA DE LOGIN
+   =========================================================================== */
+
+#pantalla-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at 50% 0%, rgba(88,166,255,0.08) 0%, transparent 70%),
+              var(--bg);
+  padding: 20px;
+}
+
+.login-wrap {
+  width: 100%;
+  max-width: 400px;
+  animation: fadeDown 0.5s ease both;
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.login-icon {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.login-nombre {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.04em;
+}
+
+.login-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+#login-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+
+#login-form h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 7px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.form-group input {
+  width: 100%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+}
+
+.btn-login {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: var(--blue);
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  letter-spacing: 0.04em;
+}
+
+.btn-login:hover {
+  background: #79b8ff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(88,166,255,0.3);
+}
+
+#login-error {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--red);
+  font-family: 'JetBrains Mono', monospace;
+  min-height: 18px;
+  text-align: center;
+}
+
+.login-credenciales {
+  margin-top: 20px;
+  padding: 12px;
+  background: var(--amber-bg);
+  border: 1px solid rgba(227,179,65,0.2);
+  border-radius: 10px;
+  font-size: 0.78rem;
+  color: var(--amber);
+  font-family: 'JetBrains Mono', monospace;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ===========================================================================
+   PANTALLA PRINCIPAL
+   =========================================================================== */
+
+#pantalla-principal { min-height: 100vh; }
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-izq {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header-logo { font-size: 1.6rem; }
+
+.header-titulo {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.header-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.header-der {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header-tiempo {
+  text-align: right;
+}
+
+#reloj {
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--blue);
+}
+
+#fecha {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+
+.btn-historial {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-historial:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+  background: var(--blue-bg);
+}
+
+.btn-logout {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+  font-family: 'Outfit', sans-serif;
+}
+
+.btn-logout:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+/* ── Banner horario ──────────────────────────────────────────────────────── */
+.banner-ok, .banner-cerrado {
+  text-align: center;
+  padding: 8px 20px;
+  font-size: 0.82rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.banner-ok      { background: var(--green-bg); color: var(--green); }
+.banner-cerrado { background: var(--red-bg);   color: var(--red);  }
+
+/* ── Resumen ─────────────────────────────────────────────────────────────── */
+.resumen {
+  display: flex;
+  gap: 16px;
+  padding: 20px 28px 0;
+}
+
+.resumen-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.resumen-num {
+  font-size: 1.8rem;
+  font-weight: 900;
+  font-family: 'JetBrains Mono', monospace;
+  line-height: 1;
+}
+
+.resumen-txt { font-size: 0.8rem; color: var(--muted); }
+
+/* ── Grid de mesas ───────────────────────────────────────────────────────── */
+.contenido {
+  padding: 20px 28px 40px;
+}
+
+.seccion-titulo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 14px;
+}
+
+#grid-mesas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+/* ── Tarjeta de mesa ─────────────────────────────────────────────────────── */
+.mesa-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.mesa-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+
+.mesa-card.ocupada { border-color: rgba(46,160,67,0.3); }
+.mesa-card.libre   { border-color: var(--border); }
+
+.mesa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mesa-num {
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.mesa-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.06em;
+}
+
+.badge-ocupada { background: var(--green-bg); color: var(--green); }
+.badge-libre   { background: rgba(125,143,168,0.12); color: var(--muted); }
+
+.mesa-cliente {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.mesa-tiempo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.tiempo-val {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--amber);
+}
+
+.tiempo-label {
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.mesa-costos { font-size: 0.82rem; display: flex; flex-direction: column; gap: 4px; }
+
+.costo-item {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.costo-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.mesa-libre-icon {
+  font-size: 2.4rem;
+  text-align: center;
+  opacity: 0.3;
+}
+
+.mesa-libre-txt {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.mesa-acciones {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.mesa-acciones button {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: none;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.03em;
+}
+
+.btn-asignar {
+  background: var(--blue);
+  color: #fff;
+  width: 100%;
+}
+.btn-asignar:hover { background: #79b8ff; }
+
+.btn-consumo { background: var(--green-bg); color: var(--green); }
+.btn-consumo:hover { background: rgba(46,160,67,0.22); }
+
+.btn-estado { background: var(--blue-bg); color: var(--blue); }
+.btn-estado:hover { background: rgba(88,166,255,0.18); }
+
+.btn-cerrar { background: var(--red-bg); color: var(--red); }
+.btn-cerrar:hover { background: rgba(248,81,73,0.18); }
+
+/* ===========================================================================
+   MODAL
+   =========================================================================== */
+
+#modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.15s ease;
+}
+
+.modal-caja {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 32px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: popIn 0.25s cubic-bezier(.34,1.56,.64,1) both;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+}
+
+.modal-grande { max-width: 720px; }
+
+.modal-titulo {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.modal-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.modal-input {
+  width: 100%;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 15px;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  margin-bottom: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+}
+
+.modal-acciones {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.btn-primario {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 9px;
+  background: var(--blue);
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primario:hover:not(:disabled) { background: #79b8ff; }
+.btn-primario:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-secundario {
+  padding: 10px 22px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-secundario:hover { border-color: var(--text); color: var(--text); }
+
+.btn-danger {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 9px;
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1px solid rgba(248,81,73,0.3);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-danger:hover { background: rgba(248,81,73,0.18); }
+
+/* ── Grilla de productos ──────────────────────────────────────────────────── */
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.prod-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.prod-item:hover    { border-color: var(--blue); background: var(--blue-bg); }
+.prod-selected      { border-color: var(--green) !important; background: var(--green-bg) !important; }
+
+.prod-emoji  { font-size: 1.2rem; }
+.prod-nombre { flex: 1; font-size: 0.82rem; font-weight: 600; }
+.prod-precio { font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+.cantidad-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  gap: 12px;
+}
+
+.cantidad-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cantidad-ctrl button {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.cantidad-ctrl button:hover { border-color: var(--blue); color: var(--blue); }
+
+#cantidad-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  min-width: 24px;
+  text-align: center;
+}
+
+/* ── Estado de mesa ──────────────────────────────────────────────────────── */
+.estado-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.estado-dato {
+  background: var(--bg);
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.estado-dato span  { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+.estado-dato strong { color: var(--text); font-size: 0.92rem; }
+
+/* ── Tablas ──────────────────────────────────────────────────────────────── */
+.tabla-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+
+.tabla-consumos, .tabla-factura {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.tabla-consumos th, .tabla-factura th {
+  background: var(--bg);
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabla-consumos td, .tabla-factura td {
+  padding: 9px 12px;
+  border-bottom: 1px solid rgba(42,49,69,0.5);
+  color: var(--text);
+}
+
+.tabla-consumos tr:last-child td, .tabla-factura tr:last-child td { border-bottom: none; }
+
+.fila-gran-total td, .fila-total-factura td {
+  font-weight: 800;
+  color: var(--amber) !important;
+  font-size: 0.95rem;
+  background: var(--amber-bg);
+}
+
+.fila-tiempo td { color: var(--blue); }
+
+.btn-eliminar-consumo {
+  background: none;
+  border: none;
+  color: var(--red);
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  transition: background 0.15s;
+}
+
+.btn-eliminar-consumo:hover { background: var(--red-bg); }
+
+.txt-center { text-align: center; }
+.txt-right  { text-align: right; }
+.muted      { color: var(--muted); }
+
+/* ── Factura ─────────────────────────────────────────────────────────────── */
+.factura {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 4px;
+}
+
+.factura-header { text-align: center; margin-bottom: 12px; }
+.factura-logo   { font-size: 2.4rem; }
+.factura-negocio {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+.factura-datos-neg {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+.factura-linea {
+  border: none;
+  border-top: 1px dashed var(--border);
+  margin: 12px 0;
+}
+
+.factura-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+}
+
+.factura-meta div { display: flex; gap: 6px; }
+.factura-meta span { color: var(--muted); }
+.factura-meta strong { color: var(--text); }
+
+.factura-pie {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.7;
+}
+
+/* ===========================================================================
+   TOASTS
+   =========================================================================== */
+
+#toast-contenedor {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.toast {
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  animation: slideIn 0.3s ease;
+  max-width: 320px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.toast-ok    { background: var(--green-bg); border: 1px solid rgba(46,160,67,0.3);  color: var(--green); }
+.toast-warn  { background: var(--amber-bg); border: 1px solid rgba(227,179,65,0.3); color: var(--amber); }
+.toast-error { background: var(--red-bg);   border: 1px solid rgba(248,81,73,0.3);  color: var(--red);   }
+.toast-salir { animation: slideOut 0.35s ease forwards; }
+
+/* ===========================================================================
+   ANIMACIONES
+   =========================================================================== */
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes fadeIn  {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes slideOut {
+  to { opacity: 0; transform: translateX(30px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-7px); }
+  40%       { transform: translateX(7px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.shake { animation: shake 0.35s ease; }
+
+/* ===========================================================================
+   RESPONSIVE
+   =========================================================================== */
+
+@media (max-width: 900px) {
+  #grid-mesas { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  #grid-mesas       { grid-template-columns: 1fr; }
+  .resumen          { flex-wrap: wrap; }
+  .header           { flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+  .contenido        { padding: 16px; }
+  .prod-grid        { grid-template-columns: 1fr; }
+  .factura-meta     { grid-template-columns: 1fr; }
+  .estado-info      { grid-template-columns: 1fr; }
+  .modal-acciones   { justify-content: stretch; }
+  .modal-acciones button { flex: 1; }
+}
+
+/* ===========================================================================
+   IMPRESIÓN DE FACTURA
+   =========================================================================== */
+
+@media print {
+  body > *:not(#modal-overlay) { display: none; }
+  #modal-overlay { position: static; background: none; }
+  .modal-caja    { box-shadow: none; border: none; max-height: none; }
+  .modal-titulo, .modal-acciones { display: none; }
+  .factura { background: #fff; color: #000; border: none; }
+}

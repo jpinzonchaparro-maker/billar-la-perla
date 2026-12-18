@@ -1,0 +1,9 @@
+.vscode/
+
+# Archivos generados por Java y Maven
+**/target/
+*.class
+
+# Archivos temporales
+*.log
+*.tmp

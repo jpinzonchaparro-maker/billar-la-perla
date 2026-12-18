@@ -13,10 +13,6 @@ const CONFIG = {
   DIRECCION      : "Cra 0 #00-00, Local 0",
   TELEFONO       : "321 123 1234",
 
-  // ── Credenciales del cajero ───────────────────────────────────────────────
-  USUARIO        : "admin",
-  PASSWORD       : "billar123",
-
   // ── Mesas ─────────────────────────────────────────────────────────────────
   TOTAL_MESAS    : 6,
   PRECIO_X_HORA  : 8000,   // pesos colombianos por hora
