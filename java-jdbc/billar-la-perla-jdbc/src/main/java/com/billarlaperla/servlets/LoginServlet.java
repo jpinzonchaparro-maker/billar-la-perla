@@ -13,7 +13,7 @@ import java.io.IOException;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
-    // Mostrar el formulario JSP
+    // Mostrar el formulario de inicio de sesión
     @Override
     protected void doGet(
             HttpServletRequest request,
@@ -24,7 +24,7 @@ public class LoginServlet extends HttpServlet {
                .forward(request, response);
     }
 
-    // Validar los datos enviados por el formulario JSP
+    // Validar las credenciales
     @Override
     protected void doPost(
             HttpServletRequest request,
@@ -46,7 +46,8 @@ public class LoginServlet extends HttpServlet {
 
             request.getSession().setAttribute("usuario", usuario);
 
-            response.sendRedirect(request.getContextPath() + "/");
+            // Redirigir al panel desarrollado en React
+            response.sendRedirect("http://localhost:5173/");
 
         } else {
 

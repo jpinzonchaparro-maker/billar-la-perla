@@ -7,3 +7,14 @@
 # Archivos temporales
 *.log
 *.tmp
+
+# Dependencias de JavaScript
+**/node_modules/
+
+# Archivos generados por Vite
+**/dist/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example

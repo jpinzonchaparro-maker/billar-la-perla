@@ -1,4 +1,3 @@
-
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <!DOCTYPE html>
 <html lang="es">
@@ -7,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Billar La Perla — Iniciar sesión</title>
 
-    <link rel="stylesheet"
-          href="${pageContext.request.contextPath}/style.css">
+    <!-- Estilos del proyecto React -->
+    <link rel="stylesheet" href="http://localhost:5173/src/billar.css">
 </head>
 
 <body>
@@ -22,7 +21,7 @@
             </div>
 
             <form id="login-form"
-                  action="${pageContext.request.contextPath}/login"
+                  action="/login"
                   method="post">
 
                 <h2>¡Hola de nuevo!</h2>
@@ -64,3 +63,4 @@
 
 </body>
 </html>
+```
